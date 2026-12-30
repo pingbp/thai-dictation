@@ -75,6 +75,22 @@ select{font:inherit;font-size:16px;padding:6px 8px;border-radius:10px;border:1px
 .bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--silk)}
 .hidden{display:none}
+#songArea{display:none}.songmode #songArea{display:block}
+.songmode .play,.songmode .meta,.songmode #hint,.songmode #result,.songmode #nextRow,.songmode #dictArea,.songmode #pickArea,.songmode #readArea{display:none!important}
+.songlist button.song{display:block;width:100%;text-align:left;background:var(--soft);margin-top:8px;font-weight:600}
+.field{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:8px}
+textarea.field{min-height:200px;font-family:"Thonburi",-apple-system,sans-serif;font-size:18px}
+.lyrics{margin-top:12px;max-height:56vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:14px;background:var(--soft);padding:8px}
+.ln{padding:10px 12px;border-radius:12px;margin:4px 0;cursor:pointer}
+.ln .t{font-size:24px;line-height:1.5}
+.ln .n{font-size:14px;color:var(--mut)}
+.ln.on{background:var(--card);box-shadow:0 2px 8px rgba(60,10,35,.15)}
+.ln.on .t{font-size:32px;color:var(--silk);font-weight:700}
+.ln.on input{display:block}
+.ln input{display:none;margin-top:6px}
+.sbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sbar button,.sbar a{flex:1;min-width:90px;background:var(--soft);font-weight:600;border-radius:12px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;font-size:15px}
+.sbar .main{background:var(--silk);color:#fff}
 .read{margin-top:14px;border-radius:16px;padding:22px 20px;background:var(--soft);font-size:30px;line-height:1.8;overflow-wrap:anywhere}
 .read.sign{background:#c8102e;color:#fff;text-align:center;font-weight:700;font-size:42px;line-height:1.4;padding:34px 20px;box-shadow:inset 0 0 0 6px #ffd400}
 .f-book{font-family:"Thonburi","Sukhumvit Set",sans-serif}
@@ -107,11 +123,12 @@ select{font:inherit;font-size:16px;padding:6px 8px;border-radius:10px;border:1px
   </div>
 </div></header>
 <main><div class="wrap">
-<section class="panel">
+<section class="panel" id="panel">
   <div class="tabs" id="tabs">
     <button data-m="dict" class="on">听写</button>
     <button data-m="pick">听音选义</button>
     <button data-m="read">朗读</button>
+    <button data-m="song">唱K</button>
   </div>
   <div class="meta"><span id="where"></span><span id="pool"></span></div>
   <div class="play">
@@ -148,6 +165,32 @@ select{font:inherit;font-size:16px;padding:6px 8px;border-radius:10px;border:1px
   </div>
   <div id="result"></div>
   <div class="row hidden" id="nextRow"><button id="next" class="main">下一题 ↵</button></div>
+  <div id="songArea">
+    <div id="songHome">
+      <div class="small">歌词只存在这台 iPad 上，不会上传到网上。在 YouTube 或歌词网站复制泰文歌词，贴进来就行。</div>
+      <div class="songlist" id="songList"></div>
+      <div class="sbar"><button id="addSong" class="main">＋ 加一首歌</button></div>
+    </div>
+    <div id="songEdit" class="hidden">
+      <input class="field" id="sgTitle" placeholder="歌名">
+      <input class="field" id="sgUrl" placeholder="YouTube 链接（可以不填）" autocapitalize="off" autocorrect="off">
+      <textarea class="field" id="sgLyrics" lang="th" placeholder="贴上泰文歌词，一句一行"></textarea>
+      <div class="sbar"><button id="sgSave" class="main">保存</button><button id="sgCancel">取消</button></div>
+    </div>
+    <div id="songView" class="hidden">
+      <div class="meta" style="display:flex"><b id="svTitle"></b><button class="link" id="svBack">← 歌单</button></div>
+      <div class="sbar">
+        <button id="svPrev">◀ 上一句</button><button id="svSay" class="main">🔊 这一句</button><button id="svSlow">🐢 慢读</button><button id="svNext">下一句 ▶</button>
+      </div>
+      <div class="sbar">
+        <a id="svYt" target="_blank" rel="noopener">▶ 打开 YouTube</a><button id="svWord">＋ 收藏选中的词</button>
+      </div>
+      <div class="lyrics" id="svLines"></div>
+      <div class="small" style="margin-top:8px">点一句就会念出来。在当前这句下面可以写自己的笔记或意思。选中句子里的字，再按「收藏选中的词」，它就会加进听写练习的「我的歌词」。</div>
+      <div class="sbar"><button id="svEdit">编辑歌词</button><button id="svDel">删除这首歌</button></div>
+      <div id="svDelConfirm" class="hidden small">确定删除这首歌？<button class="link" id="svDelYes">确定删除</button> <button class="link" id="svDelNo">取消</button></div>
+    </div>
+  </div>
   <div id="voiceNote" class="notice hidden"></div>
 </section>
 
@@ -171,7 +214,7 @@ select{font:inherit;font-size:16px;padding:6px 8px;border-radius:10px;border:1px
 </div>
 
 <div class="box small">
-  快捷键：Enter 检查／下一题 · Esc 重听 · 选义题按 1–4。朗读：先自己读，再按「我读得出」或「还要练」。<br>字体：书本字体 Thonburi 有小圈，像课本；广告字体 Sukhumvit Set 没有圈，像招牌和广告。两种都是 iPad 自带的，不用上网。<br>
+  快捷键：Enter 检查／下一题 · Esc 重听 · 选义题按 1–4。唱K：方向键换句，空格重听。朗读：先自己读，再按「我读得出」或「还要练」。<br>字体：书本字体 Thonburi 有小圈，像课本；广告字体 Sukhumvit Set 没有圈，像招牌和广告。两种都是 iPad 自带的，不用上网。<br>
   iPad 打泰文：设置 &gt; 通用 &gt; 键盘 &gt; 键盘 &gt; 添加新键盘 &gt; 泰文（Kedmanee）。用 K380 时按 Ctrl＋空格 切换输入法。<br>
   进度只存在这台 iPad 的这个网页里。<br>
   <button class="link" id="reset">清空全部进度</button><span id="confirm" class="hidden"> 确定清空？<button class="link" id="yes">确定</button> <button class="link" id="no">取消</button></span>
@@ -436,6 +479,8 @@ RAW.forEach(function(r){
 READ.forEach(function(r,i){ITEMS.push({id:"r"+(i+1),wk:0,kind:r[0]=="a"?"a":"b",th:r[1],say:sayFix(r[1]),ans:[r[1]],ro:r[2],zh:r[3]})});
 ROAD.forEach(function(r,i){ITEMS.push({id:"rd"+(i+1),wk:0,kind:"road",th:r[0],say:sayFix(r[0]),ans:[r[0]],ro:r[1],zh:r[2],col:r[3]})});
 function sayFix(t){return t.replace(/กม\.\/ชม\./g,"กิโลเมตรต่อชั่วโมง").replace(/กม\./g,"กิโลเมตร").replace(/(\d+):(\d+)/g,"$1 นาฬิกา").replace(/ - /g," ถึง ").replace(/%/g," เปอร์เซ็นต์").replace(/ น\./g,"").replace(/!/g," ")}
+TOPIC[99]="我的歌词";
+function addMyWord(w){ITEMS.push({id:"my_"+w.th,wk:99,kind:"w",th:w.th,say:w.th,ans:[w.th],ro:w.ro||"",zh:w.zh||"（来自："+(w.song||"歌词")+"）"})}
 function norm(s){
   return String(s).replace(/\u0E4D\u0E32/g,"\u0E33").replace(/[\s\u200B\u200C\u200D\u00A0.,!?？！，。、"'“”‘’…\-]/g,"");
 }
@@ -445,6 +490,7 @@ var LS="thai-dictation-v1",st={items:{},days:{},prefs:{}};
 try{var saved=JSON.parse(localStorage.getItem(LS)||"null");if(saved&&saved.items)st=saved}catch(e){}
 st.days=st.days||{};st.prefs=st.prefs||{};
 function save(){try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}}
+st.songs=st.songs||[];st.mywords=st.mywords||[];st.mywords.forEach(addMyWord);
 var p=st.prefs;
 var mode=p.mode||"dict",weeks=p.weeks||[1];
 $("#kind").value=p.kind||"w";$("#weak").value=p.weak||"0";$("#rate").value=String(p.rate||0.85);
@@ -481,6 +527,8 @@ function poolItems(){
 }
 function weight(it){var s=st.items[it.id];if(!s)return 3;var w=1+s.wrong*1.5-s.ok*0.4;if(s.streak>=3)w*=0.4;return Math.max(0.2,w)}
 function next(){
+  $("#panel").className="panel"+(mode=="song"?" songmode":"");
+  if(mode=="song"){songHome();return}
   var pool=poolItems();
   $("#pool").textContent="这组 "+pool.length+" 题";
   answered=false;hintLevel=0;$("#result").innerHTML="";$("#nextRow").className="row hidden";$("#hint").innerHTML="";
@@ -575,6 +623,34 @@ function readRate(ok){if(!cur||answered)return;record(ok);answered=true;readReve
 var PAIRS=[["บ","ป","ป 右边那一竖伸到上面"],["ด","ต","ต 顶上有个小缺口"],["ข","ช","ช 右上多一个小尾巴"],["ช","ซ","ซ 左上多一个缺口"],["พ","ฟ","ฟ 右边那一竖伸到上面"],["ผ","ฝ","ฝ 右边那一竖伸到上面"],["ถ","ภ","ภ 右下往下拖"],["ร","ธ","ธ 中间多一道弯"],["อ","ฮ","ฮ 头上多一个小尾巴"],["ค","ศ","ศ 右上多一个尾巴"],["ม","ท","圈不见时看左边开头的位置"],["ก","ถ","ถ 左下有回钩"]];
 function guide(){$("#gp").innerHTML=PAIRS.map(function(p){var t=p[0]+" "+p[1];return '<span class="g1 f-book">'+t+'</span><span class="s">'+t+'</span><span class="k">'+t+'</span><span class="c">'+t+'</span><span>'+esc(p[2])+'</span>'}).join("")}
 guide();
+var song=null,line=0,editing=null;
+function show(id){["songHome","songEdit","songView"].forEach(function(x){$("#"+x).className=x==id?"":"hidden"})}
+function songHome(){show("songHome");$("#songList").innerHTML=st.songs.length?st.songs.map(function(s,i){return '<button class="song" data-i="'+i+'">🎤 '+esc(s.title||"未命名")+' <span class="small">'+s.lines.length+' 句</span></button>'}).join(""):'<div class="small" style="margin-top:10px">还没有歌。按下面的按钮加第一首。</div>'}
+function songEdit(s){editing=s||null;show("songEdit");$("#sgTitle").value=s?s.title:"";$("#sgUrl").value=s?s.url:"";$("#sgLyrics").value=s?s.lines.join("\n"):""}
+function safeUrl(u){u=(u||"").trim();return /^https:\/\/([a-z0-9-]+\.)*(youtube\.com|youtu\.be)\//i.test(u)?u:""}
+function songSave(){
+  var lines=$("#sgLyrics").value.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);
+  if(!lines.length){alert("请先贴上歌词");return}
+  var s=editing||{id:Date.now(),notes:{}};
+  if(editing&&editing.lines.join("\n")!=lines.join("\n"))s.notes={};
+  s.title=$("#sgTitle").value.trim()||"未命名";s.url=$("#sgUrl").value.trim();s.lines=lines;
+  if(!editing)st.songs.push(s);save();openSong(s);
+}
+function openSong(s){song=s;line=0;show("songView");$("#svTitle").textContent=s.title;var u=safeUrl(s.url);var a=$("#svYt");if(u){a.href=u;a.style.display=""}else{a.removeAttribute("href");a.style.display="none"}$("#svDelConfirm").className="hidden small";renderLines()}
+function renderLines(){
+  $("#svLines").innerHTML=song.lines.map(function(t,i){var n=song.notes[i]||"";return '<div class="ln'+(i==line?" on":"")+'" data-i="'+i+'"><div class="t th">'+esc(t)+'</div>'+(n&&i!=line?'<div class="n">'+esc(n)+'</div>':'')+'<input class="field" data-n="'+i+'" value="'+esc(n)+'" placeholder="这一句的意思或笔记"></div>'}).join("");
+  var on=$("#svLines").querySelector(".ln.on");if(on&&on.scrollIntoView)try{on.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){on.scrollIntoView()}
+}
+function sayText(t,rate){if(!("speechSynthesis" in window))return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="th-TH";if(thVoice)u.voice=thVoice;u.rate=rate||+$("#rate").value;speechSynthesis.speak(u)}catch(e){}}
+function goLine(i,speakIt){if(!song)return;line=Math.max(0,Math.min(song.lines.length-1,i));renderLines();if(speakIt)sayText(song.lines[line])}
+function saveWord(){
+  var sel="";try{sel=String(window.getSelection()).trim()}catch(e){}
+  if(!sel||!THAI.test(sel)){sel=(prompt("选中的字没抓到。请输入要收藏的泰文词：")||"").trim()}
+  if(!sel||!THAI.test(sel))return;
+  if(st.mywords.some(function(w){return w.th==sel})){alert("这个词已经收藏过了");return}
+  var zh=(prompt("「"+sel+"」的意思（可以不填）：")||"").trim();
+  var w={th:sel,zh:zh,song:song?song.title:""};st.mywords.push(w);addMyWord(w);save();stats();alert("已加进听写练习的「我的歌词」");
+}
 // --- stats ---
 function stats(){
   var t=dayKey(),d=st.days[t]||{n:0,ok:0};
@@ -584,10 +660,10 @@ function stats(){
   $("#sStreak").textContent=n;
   $("#wkList").innerHTML=Object.keys(TOPIC).map(function(w){
     var its=ITEMS.filter(function(it){return it.wk==w}),done=its.filter(function(it){var s=st.items[it.id];return s&&s.ok>0}).length;
-    return '<div class="wk"><span>第 '+w+' 周 <span class="small">'+esc(TOPIC[w])+'</span></span><div class="bar"><i style="width:'+(done/its.length*100)+'%"></i></div><span class="small">'+done+'/'+its.length+'</span></div>'}).join("");
+    if(!its.length)return "";return '<div class="wk"><span>第 '+w+' 周 <span class="small">'+esc(TOPIC[w])+'</span></span><div class="bar"><i style="width:'+(its.length?done/its.length*100:0)+'%"></i></div><span class="small">'+done+'/'+its.length+'</span></div>'}).join("");
 }
 function chips(){
-  $("#wks").innerHTML=[0,1,2,3,4,5,6,7,8,9,10,11,12].map(function(w){return '<button data-w="'+w+'" class="'+(weeks.indexOf(w)>=0?"on":"")+'">'+(w?"第"+w+"周":"全部")+'</button>'}).join("");
+  $("#wks").innerHTML=[0,1,2,3,4,5,6,7,8,9,10,11,12,99].map(function(w){return '<button data-w="'+w+'" class="'+(weeks.indexOf(w)>=0?"on":"")+'">'+(w==99?"我的歌词":w?"第"+w+"周":"全部")+'</button>'}).join("");
 }
 
 // --- events ---
@@ -600,7 +676,8 @@ $("#next").addEventListener("click",next);
 $("#choices").addEventListener("click",function(e){var b=e.target.closest("button");if(b)pick(b.dataset.id)});
 $("#ans").addEventListener("keydown",function(e){if(e.key=="Enter"&&!e.isComposing){e.preventDefault();check(false)}});
 document.addEventListener("keydown",function(e){
-  if(e.target.tagName=="SELECT")return;
+  if(e.target.tagName=="SELECT"||e.target.tagName=="TEXTAREA"||(e.target.classList&&e.target.classList.contains("field")))return;
+  if(mode=="song"){if(song&&!$("#songView").className){if(e.key=="ArrowDown"||e.key=="ArrowRight"){e.preventDefault();goLine(line+1,true)}else if(e.key=="ArrowUp"||e.key=="ArrowLeft"){e.preventDefault();goLine(line-1,true)}else if(e.key==" "){e.preventDefault();sayText(song.lines[line])}}return}
   if(e.key=="Escape"){e.preventDefault();speak();return}
   if(e.key=="Enter"&&answered&&e.target.id!="ans"){e.preventDefault();next();return}
   if(mode=="pick"&&!answered&&/^[1-4]$/.test(e.key)){var bs=$("#choices").querySelectorAll("button");if(bs[+e.key-1])pick(bs[+e.key-1].dataset.id)}
@@ -611,6 +688,22 @@ $("#wks").addEventListener("click",function(e){var b=e.target.closest("button");
   chips();prefs();last=[];next()});
 ["#kind","#weak"].forEach(function(s){$(s).addEventListener("change",function(){prefs();last=[];next()})});
 $("#rate").addEventListener("change",prefs);
+$("#songList").addEventListener("click",function(e){var b=e.target.closest("button");if(b)openSong(st.songs[+b.dataset.i])});
+$("#addSong").addEventListener("click",function(){songEdit(null)});
+$("#sgSave").addEventListener("click",songSave);
+$("#sgCancel").addEventListener("click",function(){if(editing)openSong(editing);else songHome()});
+$("#svBack").addEventListener("click",songHome);
+$("#svPrev").addEventListener("click",function(){goLine(line-1,true)});
+$("#svNext").addEventListener("click",function(){goLine(line+1,true)});
+$("#svSay").addEventListener("click",function(){if(song)sayText(song.lines[line])});
+$("#svSlow").addEventListener("click",function(){if(song)sayText(song.lines[line],0.5)});
+$("#svWord").addEventListener("click",saveWord);
+$("#svEdit").addEventListener("click",function(){songEdit(song)});
+$("#svDel").addEventListener("click",function(){$("#svDelConfirm").className="small"});
+$("#svDelNo").addEventListener("click",function(){$("#svDelConfirm").className="hidden small"});
+$("#svDelYes").addEventListener("click",function(){st.songs=st.songs.filter(function(x){return x!==song});save();song=null;songHome()});
+$("#svLines").addEventListener("click",function(e){if(e.target.tagName=="INPUT")return;var d=e.target.closest(".ln");if(!d)return;var i=+d.dataset.i;var sel="";try{sel=String(window.getSelection())}catch(x){}if(sel)return;if(i!=line)goLine(i,true);else sayText(song.lines[line])});
+$("#svLines").addEventListener("change",function(e){var n=e.target.dataset.n;if(n==null||!song)return;var v=e.target.value.trim();if(v)song.notes[n]=v;else delete song.notes[n];save()});
 $("#rtype").addEventListener("change",function(){prefs();last=[];next()});
 $("#rfont").addEventListener("change",function(){prefs();if(cur&&mode=="read")showRead()});
 $("#rro").addEventListener("click",function(){readReveal("ro")});
