@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="泰语听写">
+<meta name="theme-color" content="#a3175a">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>泰语听写</title>
+<style>
+:root{--bg:#fbf6f2;--ink:#22121b;--mut:#6f5a64;--silk:#a3175a;--gold:#e8b419;--teal:#0f7d78;--card:#fff;--line:#ecdde3;--soft:#f4e6ec;--ok:#2f6d2f;--bad:#b3261e;--okbg:#e6f2e6;--badbg:#fbe9e7}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1016;--ink:#f6e9ef;--mut:#bba3ae;--silk:#c2306f;--teal:#3cc2b8;--card:#2a1a22;--line:#432a36;--soft:#331f29;--ok:#7fd17f;--bad:#ff8a80;--okbg:#1f3320;--badbg:#3a1f1f}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,"PingFang SC","Thonburi",system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+.th{font-family:"Thonburi","Sukhumvit Set",-apple-system,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;-webkit-tap-highlight-color:transparent}
+header{background:var(--silk);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 64px}
+.wrap{max-width:900px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:32px;line-height:1.1;margin:0;font-weight:700}
+h1 small{display:block;font-size:15px;font-weight:400;opacity:.85;margin-top:6px}
+.stats{display:flex;gap:22px}
+.stat b{display:block;font-size:28px;line-height:1.1}
+.stat span{font-size:13px;opacity:.85}
+main{padding:0 16px 40px}
+.panel{background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(60,10,35,.15);padding:20px;margin-top:-44px}
+.tabs{display:flex;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;background:none;font-size:15px;min-height:40px}
+.tabs button.on{background:var(--card);color:var(--silk);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);gap:8px;flex-wrap:wrap}
+.tag{background:var(--soft);color:var(--silk);padding:3px 10px;border-radius:99px;font-weight:600}
+.play{display:flex;gap:10px;justify-content:center;margin:22px 0 8px}
+.play button{background:var(--silk);color:#fff;font-weight:700;min-height:64px;padding:0 26px;font-size:18px;border-radius:16px}
+.play button.slow{background:var(--soft);color:var(--silk)}
+.hintline{text-align:center;color:var(--mut);font-size:15px;min-height:24px}
+.hintline .ro{color:var(--teal)}
+input.ans{width:100%;font-size:30px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-top:14px;font-family:"Thonburi",-apple-system,sans-serif;outline:none}
+input.ans:focus{border-color:var(--silk)}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.row button{flex:1;min-width:110px;background:var(--soft);font-weight:600}
+.row button.main{background:var(--silk);color:#fff}
+.result{margin-top:16px;border-radius:14px;padding:14px 16px}
+.result.ok{background:var(--okbg)}.result.bad{background:var(--badbg)}
+.result .head{font-weight:700;font-size:18px}
+.result.ok .head{color:var(--ok)}.result.bad .head{color:var(--bad)}
+.big{font-size:32px;line-height:1.35;overflow-wrap:anywhere}
+.yours{font-size:22px;overflow-wrap:anywhere}
+.yours .x{color:var(--bad);text-decoration:line-through}
+.big .m{color:var(--bad);border-bottom:3px solid var(--bad)}
+.ro2{color:var(--teal);font-size:16px}
+.zh{font-size:18px;font-weight:600}
+.small{font-size:13px;color:var(--mut)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.choices button{background:var(--soft);min-height:64px;font-size:18px;font-weight:600;line-height:1.3;padding:8px 12px}
+.choices button.right{background:var(--ok);color:#fff}
+.choices button.wrong{background:var(--bad);color:#fff}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+.box h2{font-size:16px;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:var(--soft);min-height:40px;padding:0 12px;font-size:14px}
+.chips button.on{background:var(--silk);color:#fff}
+label.set{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;margin-top:10px}
+select{font:inherit;font-size:16px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.notice{background:#fff4d6;color:#5a4300;border-radius:14px;padding:12px 14px;font-size:15px;margin-top:14px}
+.link{background:none;color:var(--silk);padding:0;min-height:32px;text-decoration:underline;font-size:13px}
+.wk{display:grid;grid-template-columns:120px 1fr 56px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--silk)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <h1>泰语听写<small>听泰语 · 打泰文 · 选意思</small></h1>
+  <div class="stats">
+    <div class="stat"><b id="sToday">0</b><span>今天练习</span></div>
+    <div class="stat"><b id="sAcc">–</b><span>今天正确率</span></div>
+    <div class="stat"><b id="sStreak">0</b><span>连续天数</span></div>
+  </div>
+</div></header>
+<main><div class="wrap">
+<section class="panel">
+  <div class="tabs" id="tabs">
+    <button data-m="dict" class="on">听写</button>
+    <button data-m="pick">听音选义</button>
+  </div>
+  <div class="meta"><span id="where"></span><span id="pool"></span></div>
+  <div class="play">
+    <button id="say">🔊 播放</button>
+    <button id="slow" class="slow">🐢 慢速</button>
+  </div>
+  <div class="hintline" id="hint"></div>
+  <div id="dictArea">
+    <input class="ans" id="ans" lang="th" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="用泰文键盘打出你听到的">
+    <div class="row">
+      <button id="check" class="main">检查 ↵</button>
+      <button id="hintBtn">提示</button>
+      <button id="giveup">看答案</button>
+    </div>
+  </div>
+  <div id="pickArea" class="hidden"><div class="choices" id="choices"></div></div>
+  <div id="result"></div>
+  <div class="row hidden" id="nextRow"><button id="next" class="main">下一题 ↵</button></div>
+  <div id="voiceNote" class="notice hidden"></div>
+</section>
+
+<div class="box">
+  <h2>练习内容</h2>
+  <div class="chips" id="wks"></div>
+  <label class="set">题目类型
+    <select id="kind"><option value="w">单词</option><option value="s">例句</option><option value="all">单词＋例句</option></select>
+  </label>
+  <label class="set">只练做错过的
+    <select id="weak"><option value="0">不，全部都练</option><option value="1">是，只练错题</option></select>
+  </label>
+  <label class="set">正常速度
+    <select id="rate"><option value="0.7">稍慢</option><option value="0.85">中等</option><option value="1">正常</option></select>
+  </label>
+</div>
+
+<div class="box">
+  <h2>各周进度 <span class="small">（答对过至少一次的题）</span></h2>
+  <div id="wkList"></div>
+</div>
+
+<div class="box small">
+  快捷键：Enter 检查／下一题 · Esc 重听 · 选义题按 1–4。<br>
+  iPad 打泰文：设置 &gt; 通用 &gt; 键盘 &gt; 键盘 &gt; 添加新键盘 &gt; 泰文（Kedmanee）。用 K380 时按 Ctrl＋空格 切换输入法。<br>
+  进度只存在这台 iPad 的这个网页里。<br>
+  <button class="link" id="reset">清空全部进度</button><span id="confirm" class="hidden"> 确定清空？<button class="link" id="yes">确定</button> <button class="link" id="no">取消</button></span>
+</div>
+</div></main>
+<script>
+const RAW=[
+[1,"กำลัง…อยู่","kamlang…yùu","正在……","ฉันกำลังกินข้าวอยู่","chǎn kamlang kin khâaw yùu","我正在吃饭。"],
+[1,"แล้ว","lɛ́ɛw","已经;然后","เขากินข้าวแล้ว","khǎw kin khâaw lɛ́ɛw","他已经吃过饭了。"],
+[1,"เคย","khəəi","曾经","คุณเคยไปเชียงใหม่ไหม","khun khəəi pai chiang-mài mǎi","你去过清迈吗?"],
+[1,"จะ","jà","将要","พรุ่งนี้ฉันจะไปทำงาน","phrûng-níi chǎn jà pai tham-ngaan","明天我要去上班。"],
+[1,"ตื่นนอน","tʉ̀ʉn-nɔɔn","起床"],
+[1,"อาบน้ำ","àap-náam","洗澡"],
+[1,"แปรงฟัน","prɛɛng-fan","刷牙"],
+[1,"ทำงาน","tham-ngaan","工作"],
+[1,"เลิกงาน","lə̂ək-ngaan","下班"],
+[1,"เข้านอน","khâw-nɔɔn","上床睡觉"],
+[1,"ทำอาหาร","tham aa-hǎan","做饭","กำลังทำอาหารอยู่ค่ะ","kamlang tham aa-hǎan yùu khâ","正在做饭。"],
+[1,"ตอนนี้","tɔɔn-níi","现在","ตอนนี้คุณกำลังทำอะไรอยู่","tɔɔn-níi khun kamlang tham arai yùu","你现在在做什么?"],
+[1,"ตอนเช้า","tɔɔn-cháaw","早上"],
+[1,"พรุ่งนี้","phrûng-níi","明天"],
+[2,"ต้อง","tɔ̂ng","必须,得","ฉันต้องไปหาหมอ","chǎn tɔ̂ng pai hǎa mɔ̌ɔ","我得去看医生。"],
+[2,"ควร","khuan","应该","คุณควรพักผ่อนเยอะ ๆ","khun khuan phák-phɔ̀ɔn yə́ yə́","你应该多休息。"],
+[2,"…ได้","dâi","能够(动词后)","วันนี้ฉันไปทำงานไม่ได้","wan-níi chǎn pai tham-ngaan mâi dâi","我今天没法去上班。"],
+[2,"…เป็น","pen","会(学会的技能)","เขาว่ายน้ำเป็น","khǎw wâai-náam pen","他会游泳。"],
+[2,"ปวดหัว","pùat-hǔa","头疼","ปวดหัวและเจ็บคอค่ะ","pùat-hǔa lɛ́ jèp khɔɔ khâ","头疼,喉咙也痛。"],
+[2,"เจ็บคอ","jèp khɔɔ","喉咙痛"],
+[2,"เป็นไข้","pen khâi","发烧"],
+[2,"ไอ","ai","咳嗽"],
+[2,"ยา","yaa","药","ต้องกินยาวันละสามครั้งนะครับ","tɔ̂ng kin yaa wan lá sǎam khráng ná khráp","药要一天吃三次。"],
+[2,"โรงพยาบาล","roong-phá-yaa-baan","医院"],
+[2,"หมอ","mɔ̌ɔ","医生"],
+[2,"พักผ่อน","phák-phɔ̀ɔn","休息"],
+[2,"ปวดท้อง","pùat-thɔ́ɔng","肚子疼"],
+[3,"…กว่า","kwàa","比……更","วันนี้ร้อนกว่าเมื่อวาน","wan-níi rɔ́ɔn kwàa mʉ̂a-waan","今天比昨天热。"],
+[3,"…ที่สุด","thîi-sùt","最……","เดือนเมษายนร้อนที่สุด","dʉan mee-sǎa-yon rɔ́ɔn thîi-sùt","四月最热。"],
+[3,"เท่ากับ","thâw-kàp","和……一样","พี่ชายสูงเท่ากับพ่อ","phîi-chaai sǔung thâw-kàp phɔ̂ɔ","哥哥和爸爸一样高。"],
+[3,"อากาศ","aa-kàat","天气;空气"],
+[3,"ฝนตก","fǒn tòk","下雨","พรุ่งนี้ฝนจะตกไหม","phrûng-níi fǒn jà tòk mǎi","明天会下雨吗?"],
+[3,"หนาว","nǎaw","冷"],
+[3,"ร้อน","rɔ́ɔn","热"],
+[3,"ฤดูฝน","rʉ́-duu fǒn","雨季"],
+[3,"ลมแรง","lom rɛɛng","风大"],
+[3,"สูง","sǔung","高"],
+[3,"น่าจะ","nâa-jà","应该会,大概","น่าจะตกตอนเย็นนะ","nâa-jà tòk tɔɔn-yen ná","傍晚应该会下。"],
+[3,"เมื่อวาน","mʉ̂a-waan","昨天"],
+[4,"เพราะ(ว่า)","phrɔ́ (wâa)","因为","ฉันไม่ได้ไปเพราะฝนตก","chǎn mâi dâi pai phrɔ́ fǒn tòk","我没去,因为下雨了。"],
+[4,"ก็เลย","kɔ̂-ləəi","所以(就)","เมื่อคืนนอนดึก ก็เลยตื่นสาย","mʉ̂a-khʉʉn nɔɔn dʉ̀k kɔ̂-ləəi tʉ̀ʉn sǎai","昨晚睡得晚,所以起晚了。"],
+[4,"ถ้า…ก็…","thâa…kɔ̂…","如果……就……","ถ้าว่างก็มาเที่ยวบ้านนะ","thâa wâang kɔ̂ maa thîaw bâan ná","有空就来家里玩吧。"],
+[4,"ไม่ได้ + 动词","mâi dâi","(过去)没做"],
+[4,"เมื่อคืน","mʉ̂a-khʉʉn","昨晚"],
+[4,"นอนดึก","nɔɔn dʉ̀k","睡得晚"],
+[4,"ตื่นสาย","tʉ̀ʉn sǎai","起晚"],
+[4,"ว่าง","wâang","有空"],
+[4,"เที่ยว","thîaw","玩,游玩"],
+[4,"ลืม","lʉʉm","忘记"],
+[4,"รถติด","rót tìt","堵车"],
+[5,"ทุก","thúk","每","ทุกวันฉันซื้อกาแฟแก้วหนึ่ง","thúk wan chǎn sʉ́ʉ kaa-fɛɛ kɛ̂ɛw nʉ̀ng","我每天买一杯咖啡。"],
+[5,"บาง","baang","有些"],
+[5,"แต่ละ","tɛ̀ɛ-lá","各个,每一个"],
+[5,"ราคา","raa-khaa","价格"],
+[5,"แพง","phɛɛng","贵"],
+[5,"ถูก","thùuk","便宜"],
+[5,"ลด","lót","减(价)","ลดได้ไหมคะ","lót dâi mǎi khá","能便宜一点吗?"],
+[5,"ลองใส่","lɔɔng sài","试穿"],
+[5,"ไซส์","sai","尺码","ตัวนี้มีไซส์ใหญ่กว่านี้ไหมคะ","tua níi mii sai yài kwàa níi mǎi khá","这件有大一点的尺码吗?"],
+[5,"เงินทอน","ngən-thɔɔn","找零"],
+[5,"ตัว","tua","件(衣服量词)","ขอเสื้อสีดำสองตัวค่ะ","khɔ̌ɔ sʉ̂a sǐi dam sɔ̌ɔng tua khâ","请给我两件黑色上衣。"],
+[5,"คู่","khûu","双(量词)"],
+[5,"ชิ้น","chín","件,块(量词)"],
+[5,"แก้ว","kɛ̂ɛw","杯(量词);杯子"],
+[6,"…ไป / …มา","pai / maa","……去 / ……来(趋向)","เขาวิ่งเข้ามาในห้อง","khǎw wîng khâw maa nai hɔ̂ng","他跑进房间来。"],
+[6,"ขึ้น","khʉ̂n","上;上涨","ราคาน้ำมันขึ้นอีกแล้ว","raa-khaa nám-man khʉ̂n ìik lɛ́ɛw","油价又涨了。"],
+[6,"ลง","long","下;下降"],
+[6,"เข้า","khâw","进"],
+[6,"ออก","ɔ̀ɔk","出"],
+[6,"ตรงไป","trong pai","直走","เดินตรงไปแล้วเลี้ยวซ้าย","dəən trong pai lɛ́ɛw líaw sáai","直走然后左转。"],
+[6,"เลี้ยวขวา","líaw khwǎa","右转"],
+[6,"รถไฟฟ้า","rót-fai-fáa","轻轨"],
+[6,"สถานี","sà-thǎa-nii","车站","ขอโทษครับ สถานีรถไฟฟ้าอยู่ที่ไหนครับ","khɔ̌ɔ-thôot khráp, sà-thǎa-nii rót-fai-fáa yùu thîi-nǎi khráp","不好意思,轻轨站在哪里?"],
+[6,"ป้ายรถเมล์","pâai rót-mee","公交站"],
+[6,"สี่แยก","sìi-yɛ̂ɛk","十字路口"],
+[6,"ข้ามถนน","khâam thà-nǒn","过马路"],
+[6,"ใกล้","klâi","近"],
+[6,"ไกล","klai","远"],
+[7,"ให้","hâi","给;让;为(某人)做","แม่ให้ฉันไปซื้อผัก","mɛ̂ɛ hâi chǎn pai sʉ́ʉ phàk","妈妈叫我去买菜。"],
+[7,"ช่วย…หน่อย","chûay…nɔ̀y","麻烦(帮我)……","ช่วยเอาเมนูมาให้หน่อยครับ","chûay aw mee-nuu maa hâi nɔ̀y khráp","麻烦把菜单拿给我。"],
+[7,"ใส่","sài","放(调料);穿","ไม่ใส่ผักชีนะคะ","mâi sài phàk-chii ná khá","不要放香菜哦。"],
+[7,"ผักชี","phàk-chii","香菜"],
+[7,"เผ็ด","phèt","辣","ขอผัดกะเพราหมู ไม่เผ็ดมากนะครับ","khɔ̌ɔ phàt kà-phraw mǔu, mâi phèt mâak ná khráp","来一份打抛猪肉,不要太辣。"],
+[7,"จืด","jʉ̀ʉt","淡"],
+[7,"เค็ม","khem","咸"],
+[7,"หวาน","wǎan","甜"],
+[7,"อร่อย","à-rɔ̀y","好吃"],
+[7,"ห่อกลับบ้าน","hɔ̀ɔ klàp bâan","打包"],
+[7,"เช็กบิล","chék-bin","买单"],
+[7,"รับอะไรดี","ráp arai dii","您要点什么?"],
+[8,"นะ","ná","(软化语气)哦、吧"],
+[8,"สิ","sì","嘛(催促、肯定)","ไปด้วยกันสิ","pai dûay-kan sì","一起去嘛。"],
+[8,"หรอก","rɔ̀ɔk","啦(否定时缓和)","ไม่แพงหรอก","mâi phɛɛng rɔ̀ɔk","不贵啦。"],
+[8,"จัง","jang","好……啊","อร่อยจังเลย","à-rɔ̀y jang ləəi","太好吃了!"],
+[8,"เลย","ləəi","极了;(加强语气)"],
+[8,"ด้วยกัน","dûay-kan","一起"],
+[8,"ล่ะ","lâ","呢(追问)"],
+[8,"เถอะ","thə̀","吧(劝说)"],
+[9,"ที่ (定语从句)","thîi","……的(人/物)","คนที่ใส่เสื้อสีแดงคือหัวหน้าฉัน","khon thîi sài sʉ̂a sǐi dɛɛng khʉʉ hǔa-nâa chǎn","穿红衣服的人是我的上司。"],
+[9,"คิดว่า","khít wâa","觉得","ฉันคิดว่าเขาพูดถูก","chǎn khít wâa khǎw phûut thùuk","我觉得他说得对。"],
+[9,"บอกว่า","bɔ̀ɔk wâa","说(转述)","เขาบอกว่าพรุ่งนี้จะมาสาย","khǎw bɔ̀ɔk wâa phrûng-níi jà maa sǎai","他说明天会晚到。"],
+[9,"หัวหน้า","hǔa-nâa","上司"],
+[9,"นิสัย","ní-sǎi","性格"],
+[9,"ใจดี","jai-dii","心地好"],
+[9,"ขยัน","khà-yǎn","勤奋","เป็นคนที่ใจดีและขยันมาก","pen khon thîi jai-dii lɛ́ khà-yǎn mâak","是个心地好又很勤快的人。"],
+[9,"ขี้เกียจ","khîi-kìat","懒"],
+[9,"ตลก","tà-lòk","幽默,好笑"],
+[9,"เพื่อนร่วมงาน","phʉ̂an-rûam-ngaan","同事"],
+[9,"ยังไง","yang-ngai","怎么样(口语)"],
+[10,"ถูก (被动)","thùuk","被(不愉快的事)","เขาถูกหัวหน้าดุ","khǎw thùuk hǔa-nâa dù","他被上司骂了。"],
+[10,"โดน","doon","被(口语)","กระเป๋าฉันโดนขโมย","krà-pǎw chǎn doon khà-mooi","我的包被偷了。"],
+[10,"ถึงแม้ว่า…ก็…","thʉ̌ng-mɛ́ɛ-wâa…kɔ̂…","虽然……还是……","ถึงแม้ว่าจะเหนื่อย ฉันก็ยังทำงานต่อ","thʉ̌ng-mɛ́ɛ-wâa jà nʉ̀ay, chǎn kɔ̂ yang tham-ngaan tɔ̀ɔ","虽然很累,我还是继续工作。"],
+[10,"ดุ","dù","骂,训斥"],
+[10,"ขโมย","khà-mooi","偷;小偷"],
+[10,"เหนื่อย","nʉ̀ay","累"],
+[10,"ข่าว","khàaw","新闻"],
+[10,"อุบัติเหตุ","ù-bàt-tì-hèet","事故"],
+[10,"ตำรวจ","tam-rùat","警察"],
+[10,"เกิดขึ้น","kə̀ət khʉ̂n","发生"],
+[10,"แจ้งความ","jɛ̂ɛng-khwaam","报案"],
+[11,"รบกวน","róp-kuan","麻烦(您)","รบกวนส่งเอกสารให้หน่อยได้ไหมคะ","róp-kuan sòng èek-kà-sǎan hâi nɔ̀y dâi mǎi khá","麻烦把文件发给我可以吗?"],
+[11,"กรุณา","kà-rú-naa","请(书面)","กรุณารอสักครู่","kà-rú-naa rɔɔ sàk-khrûu","请稍候。"],
+[11,"ไม่ทราบว่า","mâi sâap wâa","请问(正式)","ไม่ทราบว่าคุณสมชายอยู่ไหมครับ","mâi sâap wâa khun sǒm-chaai yùu mǎi khráp","请问颂猜先生在吗?"],
+[11,"ทราบ","sâap","知道(礼貌说法)"],
+[11,"ประชุม","prà-chum","开会"],
+[11,"เอกสาร","èek-kà-sǎan","文件"],
+[11,"นัด","nát","约(时间)"],
+[11,"เลื่อน","lʉ̂an","推迟,改期","ขอเลื่อนประชุมเป็นวันศุกร์ได้ไหมครับ","khɔ̌ɔ lʉ̂an prà-chum pen wan-sùk dâi mǎi khráp","会议能改到周五吗?"],
+[11,"ลูกค้า","lûuk-kháa","客户"],
+[11,"กำหนดส่ง","kam-nòt sòng","截止日期"],
+[11,"แจ้ง","jɛ̂ɛng","通知","ได้ค่ะ เดี๋ยวแจ้งลูกค้าให้นะคะ","dâi khâ, dǐaw jɛ̂ɛng lûuk-kháa hâi ná khá","可以,我来通知客户。"],
+[11,"สักครู่","sàk-khrûu","一会儿,稍等"],
+[12,"ในความคิดของฉัน","nai khwaam-khít khɔ̌ɔng chǎn","在我看来","ในความคิดของฉัน การทำงานที่บ้านมีข้อดีหลายอย่าง","nai khwaam-khít khɔ̌ɔng chǎn, kaan tham-ngaan thîi bâan mii khɔ̂ɔ-dii lǎai yàang","在我看来,在家办公有很多好处。"],
+[12,"นอกจากนี้","nɔ̂ɔk-jàak níi","此外","นอกจากนี้ยังประหยัดเวลาเดินทาง","nɔ̂ɔk-jàak níi yang prà-yàt wee-laa dəən-thaang","此外还能节省通勤时间。"],
+[12,"สรุปแล้ว","sà-rùp lɛ́ɛw","总之","สรุปแล้ว ฉันเห็นด้วยครับ","sà-rùp lɛ́ɛw, chǎn hěn dûay khráp","总之,我同意。"],
+[12,"ข้อดี","khɔ̂ɔ-dii","优点"],
+[12,"ข้อเสีย","khɔ̂ɔ-sǐa","缺点"],
+[12,"เห็นด้วย","hěn dûay","同意"],
+[12,"ไม่เห็นด้วย","mâi hěn dûay","不同意"],
+[12,"เหตุผล","hèet-phǒn","理由"],
+[12,"ประหยัด","prà-yàt","节省"],
+[12,"เดินทาง","dəən-thaang","出行,通勤"]
+];
+const TOPIC={1:"时体·日常作息",2:"情态·看病",3:"比较·天气",4:"因果·讲经历",5:"量词·购物",6:"趋向·问路",7:"ให้·点餐",8:"语气词",9:"从句·描述人",10:"被动·让步",11:"礼貌·工作",12:"观点表达"};
+
+(function(){
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var pad=function(n){return (n<10?"0":"")+n};
+var dayKey=function(d){d=d||new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+var THAI=/[\u0E00-\u0E7F]/;
+
+// --- build items ---
+function variants(th){
+  // remove Chinese / non-Thai notes, expand optional Thai in parentheses
+  var s=th.replace(/[（(]([^)）]*)[)）]/g,function(m,inner){return THAI.test(inner)?"{"+inner+"}":""}).trim();
+  if(s.indexOf("{")<0)return [s];
+  var a=s.replace(/\{([^}]*)\}/g,"$1"),b=s.replace(/\{[^}]*\}/g,"");
+  return [a,b];
+}
+var cnt={},ITEMS=[];
+RAW.forEach(function(r){
+  cnt[r[0]]=(cnt[r[0]]||0)+1;var id="w"+r[0]+"_"+cnt[r[0]];
+  var pattern=/[…+\/]/.test(r[1]);
+  if(!pattern){var v=variants(r[1]);ITEMS.push({id:id,wk:r[0],kind:"w",th:r[1],say:v[0],ans:v,ro:r[2],zh:r[3]})}
+  if(r[4])ITEMS.push({id:id+"s",wk:r[0],kind:"s",th:r[4],say:r[4],ans:[r[4]],ro:r[5],zh:r[6],word:r[1],wzh:r[3]});
+});
+function norm(s){
+  return String(s).replace(/\u0E4D\u0E32/g,"\u0E33").replace(/[\s\u200B\u200C\u200D\u00A0.,!?？！，。、"'“”‘’…\-]/g,"");
+}
+
+// --- storage ---
+var LS="thai-dictation-v1",st={items:{},days:{},prefs:{}};
+try{var saved=JSON.parse(localStorage.getItem(LS)||"null");if(saved&&saved.items)st=saved}catch(e){}
+st.days=st.days||{};st.prefs=st.prefs||{};
+function save(){try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}}
+var p=st.prefs;
+var mode=p.mode||"dict",weeks=p.weeks||[1];
+$("#kind").value=p.kind||"w";$("#weak").value=p.weak||"0";$("#rate").value=String(p.rate||0.85);
+function prefs(){st.prefs={mode:mode,weeks:weeks,kind:$("#kind").value,weak:$("#weak").value,rate:+$("#rate").value};save()}
+
+// --- speech ---
+var thVoice=null,voicesChecked=false;
+function loadVoices(){try{var vs=speechSynthesis.getVoices()||[];thVoice=null;for(var i=0;i<vs.length;i++){if(/^th/i.test(vs[i].lang)){thVoice=vs[i];if(/premium|enhanced/i.test(vs[i].name))break}}if(vs.length)voicesChecked=true;voiceNote()}catch(e){}}
+function voiceNote(){
+  var el=$("#voiceNote");
+  if(!("speechSynthesis" in window)){el.textContent="这个浏览器不能朗读。请用 iPad 上的 Safari 打开。";el.className="notice";return}
+  if(voicesChecked&&!thVoice){el.innerHTML="这台 iPad 还没有泰语语音，所以可能听不到声音。请到 <b>设置 &gt; 辅助功能 &gt; 朗读内容 &gt; 声音 &gt; 泰语</b>，下载一个声音（例如 Kanya），然后回来重新打开这个 app。";el.className="notice"}
+  else el.className="notice hidden";
+}
+if("speechSynthesis" in window){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}setTimeout(function(){voicesChecked=true;loadVoices()},2000)}
+function speak(rate){
+  if(!cur||!("speechSynthesis" in window))return;
+  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(cur.say);u.lang="th-TH";if(thVoice)u.voice=thVoice;u.rate=rate||+$("#rate").value;speechSynthesis.speak(u)}catch(e){}
+}
+
+// --- picking ---
+var cur=null,answered=false,hintLevel=0,last=[];
+function poolItems(){
+  var k=$("#kind").value,weak=$("#weak").value=="1";
+  return ITEMS.filter(function(it){
+    if(weeks.indexOf(0)<0&&weeks.indexOf(it.wk)<0)return false;
+    if(mode=="pick"&&it.kind!="w")return false;
+    if(mode=="dict"&&k!="all"&&it.kind!=k)return false;
+    if(weak){var s=st.items[it.id];if(!s||!(s.wrong>0&&s.streak<2))return false}
+    return true});
+}
+function weight(it){var s=st.items[it.id];if(!s)return 3;var w=1+s.wrong*1.5-s.ok*0.4;if(s.streak>=3)w*=0.4;return Math.max(0.2,w)}
+function next(){
+  var pool=poolItems();
+  $("#pool").textContent="这组 "+pool.length+" 题";
+  answered=false;hintLevel=0;$("#result").innerHTML="";$("#nextRow").className="row hidden";$("#hint").innerHTML="";
+  if(!pool.length){cur=null;$("#where").textContent="";$("#result").innerHTML='<div class="result ok"><div class="head">这组没有题目</div><div>'+($("#weak").value=="1"?"没有需要再练的错题了，很好。可以把「只练做错过的」改回「全部都练」。":"请在下面选择周次。")+'</div></div>';$("#dictArea").className="hidden";$("#pickArea").className="hidden";return}
+  var cand=pool.filter(function(it){return last.indexOf(it.id)<0});if(!cand.length)cand=pool;
+  var tot=0;cand.forEach(function(it){tot+=weight(it)});var r=Math.random()*tot;
+  for(var i=0;i<cand.length;i++){r-=weight(cand[i]);if(r<=0){cur=cand[i];break}}
+  if(!cur||r>0)cur=cand[cand.length-1];
+  last.push(cur.id);if(last.length>Math.min(5,Math.floor(pool.length/2)))last.shift();
+  $("#where").innerHTML='<span class="tag">'+(cur.kind=="s"?"例句":"单词")+'</span> 第 '+cur.wk+' 周 · '+esc(TOPIC[cur.wk]);
+  if(mode=="dict"){$("#dictArea").className="";$("#pickArea").className="hidden";$("#ans").value="";$("#ans").disabled=false;$("#check").disabled=false;$("#hintBtn").disabled=false;$("#giveup").disabled=false;try{$("#ans").focus()}catch(e){}}
+  else{$("#dictArea").className="hidden";$("#pickArea").className="";buildChoices()}
+  speak();
+}
+function buildChoices(){
+  var others=ITEMS.filter(function(it){return it.kind=="w"&&it.zh!=cur.zh});
+  var same=others.filter(function(it){return it.wk==cur.wk}),opts=[cur];
+  function take(arr){arr=arr.slice();while(opts.length<4&&arr.length){var x=arr.splice(Math.floor(Math.random()*arr.length),1)[0];if(!opts.some(function(o){return o.zh==x.zh}))opts.push(x)}}
+  take(same);take(others);
+  opts.sort(function(){return Math.random()-.5});
+  $("#choices").innerHTML=opts.map(function(o,i){return '<button data-id="'+o.id+'">'+(i+1)+'. '+esc(o.zh)+'</button>'}).join("");
+}
+
+// --- diff (LCS on characters) ---
+function diff(a,b){ // a=user, b=answer; returns marks
+  a=Array.from(a);b=Array.from(b);var n=a.length,m=b.length,d=[],i,j;
+  for(i=0;i<=n;i++){d.push(new Array(m+1).fill(0))}
+  for(i=n-1;i>=0;i--)for(j=m-1;j>=0;j--)d[i][j]=a[i]==b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+  var ua=[],ub=[];i=0;j=0;
+  while(i<n&&j<m){if(a[i]==b[j]){ua.push([a[i],0]);ub.push([b[j],0]);i++;j++}else if(d[i+1][j]>=d[i][j+1]){ua.push([a[i],1]);i++}else{ub.push([b[j],1]);j++}}
+  while(i<n)ua.push([a[i++],1]);while(j<m)ub.push([b[j++],1]);
+  return {user:ua,ans:ub};
+}
+function marks(arr,cls){return arr.map(function(x){return x[1]?'<span class="'+cls+'">'+esc(x[0])+'</span>':esc(x[0])}).join("")}
+
+// --- record ---
+function record(ok){
+  var s=st.items[cur.id]||{ok:0,wrong:0,streak:0};
+  if(ok){s.ok++;s.streak++}else{s.wrong++;s.streak=0}
+  s.at=Date.now();st.items[cur.id]=s;
+  var t=dayKey(),d=st.days[t]||{n:0,ok:0};d.n++;if(ok)d.ok++;st.days[t]=d;
+  save();stats();
+}
+function answerCard(ok,extra){
+  var html='<div class="result '+(ok?"ok":"bad")+'"><div class="head">'+(ok?"✓ 答对了":"✗ 再听一次")+'</div>'+(extra||"");
+  html+='<div class="big th">'+(extra&&!ok?"":esc(cur.th))+'</div>';
+  html+='<div class="ro2">'+esc(cur.ro)+'</div><div class="zh">'+esc(cur.zh)+'</div>';
+  if(cur.kind=="s")html+='<div class="small">重点词：<span class="th">'+esc(cur.word)+'</span> '+esc(cur.wzh)+'</div>';
+  html+='</div>';
+  $("#result").innerHTML=html;$("#nextRow").className="row";answered=true;
+}
+function check(giveUp){
+  if(!cur||answered)return;
+  var v=$("#ans").value;
+  if(!giveUp&&!norm(v)){$("#hint").textContent="先打出你听到的，或按「看答案」。";return}
+  var ok=!giveUp&&cur.ans.some(function(a){return norm(a)==norm(v)});
+  record(ok);
+  var extra="";
+  if(!ok&&!giveUp){
+    var best=cur.ans[0];
+    var dd=diff(norm(v),norm(best));
+    extra='<div class="small" style="margin-top:6px">你打的</div><div class="yours th">'+marks(dd.user,"x")+'</div><div class="small" style="margin-top:6px">正确（红色是漏掉或打错的地方）</div><div class="big th">'+marks(dd.ans,"m")+'</div>';
+  }
+  answerCard(ok,extra);
+  $("#ans").disabled=true;$("#check").disabled=true;$("#hintBtn").disabled=true;$("#giveup").disabled=true;
+  try{$("#next").focus()}catch(e){}
+}
+function pick(id){
+  if(!cur||answered)return;var ok=id==cur.id;record(ok);
+  Array.prototype.forEach.call($("#choices").querySelectorAll("button"),function(b){if(b.dataset.id==cur.id)b.className="right";else if(b.dataset.id==id)b.className="wrong";b.disabled=true});
+  answerCard(ok,"");
+}
+function hint(){
+  if(!cur||answered)return;hintLevel++;
+  if(hintLevel==1)$("#hint").innerHTML='读音：<span class="ro">'+esc(cur.ro)+'</span>';
+  else if(hintLevel==2)$("#hint").innerHTML='读音：<span class="ro">'+esc(cur.ro)+'</span> · 意思：'+esc(cur.zh);
+  else{var a=Array.from(norm(cur.ans[0]));$("#hint").innerHTML='读音：<span class="ro">'+esc(cur.ro)+'</span> · 意思：'+esc(cur.zh)+' · 开头：<span class="th">'+esc(a.slice(0,Math.min(a.length,hintLevel-1)).join(""))+'…</span>'}
+}
+
+// --- stats ---
+function stats(){
+  var t=dayKey(),d=st.days[t]||{n:0,ok:0};
+  $("#sToday").textContent=d.n;$("#sAcc").textContent=d.n?Math.round(d.ok/d.n*100)+"%":"–";
+  var n=0,x=new Date();if(!st.days[t])x.setDate(x.getDate()-1);
+  while(st.days[dayKey(x)]){n++;x.setDate(x.getDate()-1)}
+  $("#sStreak").textContent=n;
+  $("#wkList").innerHTML=Object.keys(TOPIC).map(function(w){
+    var its=ITEMS.filter(function(it){return it.wk==w}),done=its.filter(function(it){var s=st.items[it.id];return s&&s.ok>0}).length;
+    return '<div class="wk"><span>第 '+w+' 周 <span class="small">'+esc(TOPIC[w])+'</span></span><div class="bar"><i style="width:'+(done/its.length*100)+'%"></i></div><span class="small">'+done+'/'+its.length+'</span></div>'}).join("");
+}
+function chips(){
+  $("#wks").innerHTML=[0,1,2,3,4,5,6,7,8,9,10,11,12].map(function(w){return '<button data-w="'+w+'" class="'+(weeks.indexOf(w)>=0?"on":"")+'">'+(w?"第"+w+"周":"全部")+'</button>'}).join("");
+}
+
+// --- events ---
+$("#say").addEventListener("click",function(){speak()});
+$("#slow").addEventListener("click",function(){speak(0.5)});
+$("#check").addEventListener("click",function(){check(false)});
+$("#giveup").addEventListener("click",function(){check(true)});
+$("#hintBtn").addEventListener("click",hint);
+$("#next").addEventListener("click",next);
+$("#choices").addEventListener("click",function(e){var b=e.target.closest("button");if(b)pick(b.dataset.id)});
+$("#ans").addEventListener("keydown",function(e){if(e.key=="Enter"&&!e.isComposing){e.preventDefault();check(false)}});
+document.addEventListener("keydown",function(e){
+  if(e.target.tagName=="SELECT")return;
+  if(e.key=="Escape"){e.preventDefault();speak();return}
+  if(e.key=="Enter"&&answered&&e.target.id!="ans"){e.preventDefault();next();return}
+  if(mode=="pick"&&!answered&&/^[1-4]$/.test(e.key)){var bs=$("#choices").querySelectorAll("button");if(bs[+e.key-1])pick(bs[+e.key-1].dataset.id)}
+});
+$("#tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;mode=b.dataset.m;Array.prototype.forEach.call($("#tabs").querySelectorAll("button"),function(x){x.className=x==b?"on":""});prefs();last=[];next()});
+$("#wks").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var w=+b.dataset.w;
+  if(w==0)weeks=[0];else{weeks=weeks.filter(function(x){return x!=0});var i=weeks.indexOf(w);if(i>=0)weeks.splice(i,1);else weeks.push(w);if(!weeks.length)weeks=[1]}
+  chips();prefs();last=[];next()});
+["#kind","#weak"].forEach(function(s){$(s).addEventListener("change",function(){prefs();last=[];next()})});
+$("#rate").addEventListener("change",prefs);
+$("#reset").addEventListener("click",function(){$("#confirm").className=""});
+$("#no").addEventListener("click",function(){$("#confirm").className="hidden"});
+$("#yes").addEventListener("click",function(){st.items={};st.days={};save();$("#confirm").className="hidden";stats();next()});
+
+Array.prototype.forEach.call($("#tabs").querySelectorAll("button"),function(x){x.className=x.dataset.m==mode?"on":""});
+chips();stats();next();
+if("serviceWorker" in navigator&&location.protocol=="https:"){navigator.serviceWorker.register("sw.js").catch(function(){})}
+window.__test={ITEMS:ITEMS,norm:norm,variants:variants,diff:diff};
+})();
+</script>
+</body>
+</html>
